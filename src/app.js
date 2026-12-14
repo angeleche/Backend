@@ -2,10 +2,12 @@ const express = require("express");
 const mongoose = require("mongoose");
 const Customer = require("./models/customers");
 const dotenv = require("dotenv");
+const cors = require("cors");
 // Node's resolver can fail on SRV lookups (mongodb+srv) with the system DNS; use public DNS instead
 require("dns").setServers(["8.8.8.8", "8.8.4.4"]);
 dotenv.config(); // Load environment variables from .env file
 const app = express();
+app.use(cors({ origin: ["http://localhost:3000", "http://localhost:5173"] })); // Allow the React dev servers (CRA and Vite) to call this API
 app.use(express.json()); // Parse JSON request bodies so req.body is populated
 // const PORT = 3000;  Chnaged it to getting values from the environment variable
 const PORT = process.env.PORT; // Use the PORT environment variable if available, otherwise default to 3000
@@ -60,10 +62,6 @@ app.get("/", (req, res) => {
 //   res.send({ data: customers }); // All the elements
 
 // });
-
-app.post("/api/customers", (req, res) => {
-  res.send({ data: customers }); // All the elements
-});
 
 app.post("/api/add-customer", async (req, res) => {
   console.log("Adding a new customer:", req.body); // Log the request body to see what data is being sent
@@ -148,14 +146,7 @@ app.get("/api/customers", async (req, res) => {
 const start = async () => {
   try {
     await mongoose.connect(CONNECTION_STRING);
-    // await mongoose.connect('mongodb+srv://angeleche7_db_user:Password@cluster0.vwivgkz.mongodb.net/customersDB');
     console.log("Connected to MongoDB");
-
-    // Save only after the connection is established, otherwise Mongoose buffers and times out
-      
-    const result = await customer1.save();
-    console.log("Customer saved:", result);
-  
 
     app.listen(PORT, () => {
       //   console.log(`Server running on http://localhost:${PORT}`);
